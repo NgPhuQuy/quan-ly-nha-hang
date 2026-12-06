@@ -4,6 +4,7 @@ import Header from "../components/quanLy/Header";
 import DangNhap from "../pages/quanLy/DangNhap";
 import { useAuth } from "../contexts/AuthContext";
 import { layDanhSachChiNhanh } from "../services/chiNhanh.service";
+import { canAccessPage } from "../utils/rbac";
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -52,10 +53,12 @@ const TaiKhoan = lazy(() => import("../pages/quanLy/TaiKhoan"));
 const KhachHang = lazy(() => import("../pages/quanLy/KhachHang"));
 const DanhSachBan = lazy(() => import("../pages/quanLy/DanhSachBan"));
 const DatLich = lazy(() => import("../pages/quanLy/DatLich"));
+const PhanQuyen = lazy(() => import("../pages/quanLy/PhanQuyen"));
 const CaiDat = lazy(() => import("../pages/quanLy/CaiDat"));
 
 const pageTitles = {
-  tong_quan: "Tổng quan",
+  tong_quan: "Tổng quan & Báo cáo",
+  bao_cao: "Tổng quan & Báo cáo",
   chi_nhanh: "Chi nhánh",
   tai_khoan: "Tài khoản",
   khach_hang: "Khách hàng",
@@ -65,11 +68,13 @@ const pageTitles = {
   tao_hoa_don: "Tạo hóa đơn",
   chi_tiet_hoa_don: "Chi tiết hóa đơn",
   dat_lich: "Đặt lịch",
+  phan_quyen: "Phân quyền RBAC & JWT",
   cai_dat: "Cài đặt",
 };
 
 const pages = {
   tong_quan: TongQuan,
+  bao_cao: TongQuan,
   chi_nhanh: ChiNhanh,
   tai_khoan: TaiKhoan,
   khach_hang: KhachHang,
@@ -79,6 +84,7 @@ const pages = {
   tao_hoa_don: TaoHoaDon,
   chi_tiet_hoa_don: ChiTietHoaDon,
   dat_lich: DatLich,
+  phan_quyen: PhanQuyen,
   cai_dat: CaiDat,
 };
 
@@ -188,21 +194,22 @@ export default function QuanLyApp({
     "";
 
   const trangBiCam =
-    isPos && ["chi_nhanh", "tai_khoan", "khach_hang"].includes(page);
+    !canAccessPage(nguoiDung, page) ||
+    (isPos && ["chi_nhanh", "tai_khoan", "khach_hang", "phan_quyen"].includes(page));
   const trangHienThi = trangBiCam ? "tong_quan" : page;
   const Page = pages[trangHienThi] || TongQuan;
   const noHeader =
     trangHienThi === "tao_hoa_don" || trangHienThi === "chi_tiet_hoa_don";
-
-
-
 
   const handleDangNhapThanhCong = () => {
     setPage("tong_quan");
   };
 
   const khiChuyenTrang = (trangMoi) => {
-    if (isPos && ["chi_nhanh", "tai_khoan", "khach_hang"].includes(trangMoi)) {
+    if (
+      !canAccessPage(nguoiDung, trangMoi) ||
+      (isPos && ["chi_nhanh", "tai_khoan", "khach_hang", "phan_quyen"].includes(trangMoi))
+    ) {
       return;
     }
     setPage(trangMoi);
@@ -247,7 +254,9 @@ export default function QuanLyApp({
     selectedBranchId: activeBranchId,
     onSelectBranch: handleSelectBranch,
     ...(trangHienThi === "chi_tiet_hoa_don" ? { invoiceId: selectedMaHoaDon } : {}),
-    ...(trangHienThi === "hoa_don" ? { onSelectInvoice: handleSelectInvoice } : {}),
+    ...(trangHienThi === "hoa_don" || trangHienThi === "tong_quan" || trangHienThi === "bao_cao"
+      ? { onSelectInvoice: handleSelectInvoice }
+      : {}),
   };
 
   return (
@@ -265,11 +274,14 @@ export default function QuanLyApp({
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {!noHeader && (
           <Header
-            title={pageTitles[trangHienThi] || "Tổng quan"}
+            title={pageTitles[trangHienThi] || "Tổng quan & Báo cáo"}
             selectedBranchId={activeBranchId}
             onSelectBranch={handleSelectBranch}
             chi_nhanh={chiNhanhs}
             loadingBranches={dangTaiChiNhanh}
+            onQuayVeTrangChu={onQuayVeTrangChu}
+            onNavigate={khiChuyenTrang}
+            onDangXuat={handleDangXuat}
           />
         )}
         <main className="flex-1 min-h-0 overflow-y-auto">

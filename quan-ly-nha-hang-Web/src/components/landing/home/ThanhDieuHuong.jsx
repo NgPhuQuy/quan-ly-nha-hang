@@ -6,10 +6,11 @@ import {
   X,
   Calendar,
   Sparkles,
+  LayoutDashboard,
 } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 
-function ThanhDieuHuong({ onDatBan, onDangNhap, onLichDatCuaToi }) {
+function ThanhDieuHuong({ onDatBan, onDangNhap, onLichDatCuaToi, onVaoQuanTri }) {
   const {
     nguoiDung,
     isAuth: daDangNhap,
@@ -43,6 +44,14 @@ function ThanhDieuHuong({ onDatBan, onDangNhap, onLichDatCuaToi }) {
   const handleThoat = async () => {
     await handleDangXuat();
     handleDongMenu();
+  };
+
+  const laQuanTri =
+    nguoiDung?.vaiTro === "ADMIN" || nguoiDung?.vaiTro === "QUAN_LY";
+  const targetQuanTri = nguoiDung?.vaiTro === "ADMIN" ? "admin" : "pos";
+  const handleVaoQuanTri = () => {
+    handleDongMenu();
+    onVaoQuanTri?.(targetQuanTri);
   };
 
   return (
@@ -111,6 +120,16 @@ function ThanhDieuHuong({ onDatBan, onDangNhap, onLichDatCuaToi }) {
             <div className="hidden lg:flex items-center gap-3">
               {daDangNhap && nguoiDung ? (
                 <div className="flex items-center gap-3">
+                  {laQuanTri && onVaoQuanTri && (
+                    <button
+                      type="button"
+                      onClick={handleVaoQuanTri}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-amber-200 border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                    >
+                      <LayoutDashboard size={13} className="text-amber-400" />
+                      <span>{nguoiDung.vaiTro === "ADMIN" ? "Quản trị" : "POS"}</span>
+                    </button>
+                  )}
                   <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200">
                     <User size={13} className="text-amber-400" />
                     <span>
@@ -258,12 +277,24 @@ function ThanhDieuHuong({ onDatBan, onDangNhap, onLichDatCuaToi }) {
               </button>
 
               {daDangNhap ? (
-                <button
-                  onClick={handleThoat}
-                  className="w-full py-2.5 rounded-xl text-xs font-medium text-red-400 border border-red-500/20 hover:bg-red-500/10 transition-colors"
-                >
-                  Đăng xuất
-                </button>
+                <div className="space-y-2">
+                  {laQuanTri && onVaoQuanTri && (
+                    <button
+                      type="button"
+                      onClick={handleVaoQuanTri}
+                      className="w-full py-2.5 rounded-xl text-xs font-semibold text-amber-200 border border-amber-500/30 hover:bg-amber-500/10 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <LayoutDashboard size={14} className="text-amber-400" />
+                      <span>{nguoiDung.vaiTro === "ADMIN" ? "Vào trang Quản trị" : "Vào hệ thống POS"}</span>
+                    </button>
+                  )}
+                  <button
+                    onClick={handleThoat}
+                    className="w-full py-2.5 rounded-xl text-xs font-medium text-red-400 border border-red-500/20 hover:bg-red-500/10 transition-colors"
+                  >
+                    Đăng xuất
+                  </button>
+                </div>
               ) : (
                 <button
                   onClick={handleDangNhap}
