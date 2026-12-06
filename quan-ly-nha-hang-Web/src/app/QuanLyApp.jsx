@@ -41,6 +41,7 @@ class ErrorBoundary extends Component {
 }
 
 
+const TrangKhongCoQuyen = lazy(() => import("../pages/landing/TrangKhongCoQuyen"));
 const TongQuan = lazy(() => import("../pages/quanLy/TongQuan"));
 const DanhSachHoaDon = lazy(() => import("../pages/quanLy/DanhSachHoaDon"));
 const TaoHoaDon = lazy(() => import("../pages/quanLy/TaoHoaDon"));
@@ -86,10 +87,19 @@ export default function QuanLyApp({
   khuVuc = "admin",
   onNavigate,
   onQuayVeTrangChu,
+  onDangNhapKhac,
 }) {
-  const { isAuth: daXacThuc, dangXuat: handleDangXuat } = useAuth();
+  const {
+    isAuth: daXacThuc,
+    nguoiDung,
+    loading: dangXacThuc,
+    dangXuat: handleDangXuat,
+  } = useAuth();
+  const coQuyenQuanLy =
+    nguoiDung?.vaiTro === "ADMIN" || nguoiDung?.vaiTro === "QUAN_LY";
   const isPos =
     khuVuc === "pos" ||
+    nguoiDung?.vaiTro === "QUAN_LY" ||
     (typeof window !== "undefined" &&
       window.location.pathname.startsWith("/pos"));
 
@@ -153,8 +163,24 @@ export default function QuanLyApp({
   }, []);
 
   useEffect(() => {
-    taiChiNhanh();
-  }, [taiChiNhanh]);
+    if (!daXacThuc || !coQuyenQuanLy) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await layDanhSachChiNhanh();
+        if (!cancelled) {
+          setChiNhanhs(Array.isArray(data) ? data : []);
+        }
+      } catch {
+        if (!cancelled) {
+          setChiNhanhs([]);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [daXacThuc, coQuyenQuanLy]);
 
   const activeBranchId =
     chiNhanhs.find((b) => b.maChiNhanh === selectedBranchId)?.maChiNhanh ||
@@ -183,12 +209,31 @@ export default function QuanLyApp({
     onNavigate?.(trangMoi);
   };
 
+  if (dangXacThuc) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#0c0905] text-amber-200 text-sm">
+        Đang kiểm tra phiên đăng nhập...
+      </div>
+    );
+  }
+
   if (!daXacThuc) {
     return (
       <DangNhap
         onDangNhapThanhCong={handleDangNhapThanhCong}
         onQuayVeTrangChu={onQuayVeTrangChu}
       />
+    );
+  }
+
+  if (!coQuyenQuanLy) {
+    return (
+      <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+        <TrangKhongCoQuyen
+          onQuayVeTrangChu={onQuayVeTrangChu}
+          onDangNhapKhac={onDangNhapKhac}
+        />
+      </Suspense>
     );
   }
 

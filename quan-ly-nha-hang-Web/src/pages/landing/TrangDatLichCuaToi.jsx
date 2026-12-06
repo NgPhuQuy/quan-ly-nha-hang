@@ -75,7 +75,39 @@ function TrangDatLichCuaToi({ onQuayLai, onDatBan }) {
   };
 
   useEffect(() => {
-    taiDuLieu();
+    let cancelled = false;
+    (async () => {
+      try {
+        const [dsDatLich, dsChiNhanh] = await Promise.all([
+          danhSachDatLichCuaToi().catch((err) => {
+            console.error("Lỗi lấy danh sách đặt lịch:", err);
+            return [];
+          }),
+          layDanhSachChiNhanhPublic().catch(() => []),
+        ]);
+        if (cancelled) return;
+        const mapCN = {};
+        if (Array.isArray(dsChiNhanh)) {
+          dsChiNhanh.forEach((cn) => {
+            mapCN[cn.maChiNhanh] = cn;
+          });
+        }
+        setChiNhanhMap(mapCN);
+        setDanhSach(Array.isArray(dsDatLich) ? dsDatLich : []);
+      } catch (err) {
+        console.error(err);
+        if (!cancelled) {
+          setThongBaoLoi("Không thể tải danh sách đặt lịch. Vui lòng thử lại!");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleHuyDatLich = async (maDatLich) => {

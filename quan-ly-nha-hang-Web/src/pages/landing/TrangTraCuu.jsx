@@ -1,6 +1,6 @@
 import { useState } from "react";
 import apis, { endpoints } from "../../services/apis";
-import { capNhatTrangThaiDatLich } from "../../services/datLich.service";
+import { huyDatLich } from "../../services/datLich.service";
 import {
   ArrowLeft,
   Search,
@@ -69,7 +69,7 @@ function TrangTraCuu({ onQuayLai }) {
       return;
     setCancelling(true);
     try {
-      await capNhatTrangThaiDatLich(maId, "DA_HUY");
+      await huyDatLich(maId);
       setBooking((prev) => ({
         ...prev,
         status: "Đã huỷ",

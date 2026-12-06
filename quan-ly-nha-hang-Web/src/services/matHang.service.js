@@ -11,7 +11,7 @@ export const layDanhSachThucUong = async (maChiNhanh) => {
 };
 
 export const layChiTietMonAn = async (id) => {
-  const res = await apis.get(endpoints.chi_tiet_mon(id));
+  const res = await apis.get(endpoints.chi_tiet_mat_hang(id));
   return res.data;
 };
 
@@ -23,7 +23,7 @@ export const taoMonAn = async (formData) => {
 };
 
 export const capNhatMonAn = async (id, formData) => {
-  const res = await apis.put(endpoints.cap_nhat_mon(id), formData, {
+  const res = await apis.put(endpoints.cap_nhat_mat_hang(id), formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
   return res.data;

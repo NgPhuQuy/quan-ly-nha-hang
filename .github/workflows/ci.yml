@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-ci:
+    name: Backend Test & Build (Spring Boot)
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: testpassword
+          MYSQL_DATABASE: quan-ly-nha-hang
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -ptestpassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: quan-ly-nha-hang-APIs/pom.xml
+
+      - name: Run unit & context tests
+        working-directory: quan-ly-nha-hang-APIs
+        env:
+          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/quan-ly-nha-hang?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&createDatabaseIfNotExist=true
+          SPRING_DATASOURCE_USERNAME: root
+          SPRING_DATASOURCE_PASSWORD: testpassword
+          JWT_SECRET: ci-test-jwt-secret-key-must-be-at-least-64-characters-long-1234567890
+        run: mvn -B test
+
+      - name: Package JAR
+        working-directory: quan-ly-nha-hang-APIs
+        run: mvn -B package -DskipTests
+
+  frontend-ci:
+    name: Frontend Lint & Build (React + Vite)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: quan-ly-nha-hang-Web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: quan-ly-nha-hang-Web
+        run: npm ci
+
+      - name: Run ESLint
+        working-directory: quan-ly-nha-hang-Web
+        run: npm run lint
+
+      - name: Build production bundle
+        working-directory: quan-ly-nha-hang-Web
+        env:
+          VITE_BASE_URL: /api
+        run: npm run build
+
+  docker-build-check:
+    name: Docker Compose & Image Build Check
+    needs: [backend-ci, frontend-ci]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose config -q
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Backend Docker image (dry run)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./quan-ly-nha-hang-APIs
+          file: ./quan-ly-nha-hang-APIs/Dockerfile
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build Frontend Docker image (dry run)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./quan-ly-nha-hang-Web
+          file: ./quan-ly-nha-hang-Web/Dockerfile
+          build-args: |
+            VITE_BASE_URL=/api
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web

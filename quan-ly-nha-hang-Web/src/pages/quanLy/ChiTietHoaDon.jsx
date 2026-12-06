@@ -1,11 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import {
   ArrowLeft,
-  MapPin,
   Clock,
   User,
   CheckCircle,
-  AlertCircle,
   CreditCard,
   Trash2,
   Printer,
@@ -42,7 +40,7 @@ const loaiTabs = [
 
 function InvoiceDetail({ invoiceId, onNavigate, chi_nhanh = [] }) {
   const [invoice, setInvoice] = useState(null);
-  const [loadingInvoice, setLoadingInvoice] = useState(true);
+  const [loadingInvoice, setLoadingInvoice] = useState(() => Boolean(invoiceId));
   const [danhSachMonAn, setDanhSachMonAn] = useState([]);
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("ALL");
@@ -51,30 +49,34 @@ function InvoiceDetail({ invoiceId, onNavigate, chi_nhanh = [] }) {
   const [loi, setLoi] = useState(null);
   const [successMsg, setSuccessMsg] = useState("");
 
-  const fetchDetail = useCallback(async () => {
-    if (!invoiceId) {
-      setLoadingInvoice(false);
-      return;
-    }
-    setLoadingInvoice(true);
-    try {
-      setLoi(null);
-      const data = await layChiTietHoaDon(invoiceId);
-      setInvoice(data);
-    } catch (err) {
-      setLoi(
-        err.response?.data?.message ||
-          err.message ||
-          "Không thể tải chi tiết hóa đơn!",
-      );
-    } finally {
-      setLoadingInvoice(false);
-    }
-  }, [invoiceId]);
-
   useEffect(() => {
-    fetchDetail();
-  }, [fetchDetail]);
+    if (!invoiceId) return undefined;
+    let cancelled = false;
+    layChiTietHoaDon(invoiceId)
+      .then((data) => {
+        if (!cancelled) {
+          setLoi(null);
+          setInvoice(data);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setLoi(
+            err.response?.data?.message ||
+              err.message ||
+              "Không thể tải chi tiết hóa đơn!",
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingInvoice(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [invoiceId]);
 
   // Khi hóa đơn chưa hoàn thành, tải thực đơn chi nhánh để nhân viên gọi thêm món
   useEffect(() => {

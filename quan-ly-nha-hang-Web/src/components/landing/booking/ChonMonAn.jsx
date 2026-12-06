@@ -149,7 +149,7 @@ function MenuSelection({
               }`}
             >
               <img
-                src={mon.anhMinhHoa || "/food-placeholder.png"}
+                src={mon.anhMinhHoa || "/food-placeholder.svg"}
                 alt={mon.tenMatHang}
                 className="w-16 h-16 object-cover rounded-xl border border-white/10"
               />

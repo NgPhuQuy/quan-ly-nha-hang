@@ -23,9 +23,9 @@ function Tables({
   onSelectBranch,
 }) {
   const [tables, setTables] = useState([]);
-  const [selectedBranchId, setSelectedBranchId] = useState(
-    () => propBranchId || "",
-  );
+  const [manualBranchId, setManualBranchId] = useState("");
+  const selectedBranchId =
+    propBranchId || manualBranchId || chi_nhanh[0]?.maChiNhanh || "";
   const [filter, setFilter] = useState("");
   const [loadingDoiTrangThai, setLoadingDoiTrangThai] = useState(null);
 
@@ -35,14 +35,6 @@ function Tables({
   const [formData, setFormData] = useState({
     maChiNhanh: 1,
   });
-
-  useEffect(() => {
-    if (propBranchId) {
-      setSelectedBranchId(propBranchId);
-    } else if (chi_nhanh.length && !selectedBranchId) {
-      setSelectedBranchId(chi_nhanh[0].maChiNhanh);
-    }
-  }, [propBranchId, chi_nhanh, selectedBranchId]);
 
   const fetchTables = useCallback(async () => {
     try {
@@ -149,7 +141,7 @@ function Tables({
               value={selectedBranchId}
               onChange={(e) => {
                 const val = e.target.value;
-                setSelectedBranchId(val);
+                setManualBranchId(val);
                 onSelectBranch?.(val);
               }}
               className="text-xs font-600 border rounded-lg px-2.5 py-1.5 outline-none bg-white focus:ring-2 focus:ring-[var(--primary)]"

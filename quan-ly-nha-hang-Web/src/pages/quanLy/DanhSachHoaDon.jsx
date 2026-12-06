@@ -44,16 +44,10 @@ function DanhSachHoaDon({
   const [danh_sach_hoa_don, setdanh_sach_hoa_don] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const [branchFilter, setBranchFilter] = useState(() =>
-    isPos && selectedBranchId ? String(selectedBranchId) : "",
-  );
+  const [manualBranchFilter, setManualBranchFilter] = useState("");
+  const branchFilter =
+    isPos && selectedBranchId ? String(selectedBranchId) : manualBranchFilter;
   const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    if (isPos && selectedBranchId) {
-      setBranchFilter(String(selectedBranchId));
-    }
-  }, [isPos, selectedBranchId]);
 
   useEffect(() => {
     layDanhSachHoaDon()
@@ -135,7 +129,7 @@ function DanhSachHoaDon({
           value={branchFilter}
           onChange={(e) => {
             const val = e.target.value;
-            setBranchFilter(val);
+            setManualBranchFilter(val);
             setPage(1);
             if (val) onSelectBranch?.(val);
           }}

@@ -39,7 +39,7 @@ public class ChiNhanhController {
         return ResponseEntity.status(HttpStatus.CREATED).body(chiNhanhService.taoChiNhanh(request));
     }
 
-    @PutMapping(name = "/{maChiNhanh}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(path = "/{maChiNhanh}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN') or hasRole('QUAN_LY')")
     public ResponseEntity<?> capNhatChiNhanh(@PathVariable Integer maChiNhanh,
                                              @ModelAttribute @Valid ChiNhanhRequest request) {

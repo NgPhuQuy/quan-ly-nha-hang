@@ -1,7 +1,7 @@
 import axios from "axios";
 import cookies from "react-cookies";
 
-const BASE_URL = import.meta.env.VITE_BASE_URL;
+const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:8080/api";
 
 const apis = axios.create({
   baseURL: BASE_URL,
@@ -81,7 +81,7 @@ export const endpoints = {
   // báo cáo POS
   thong_ke: "/thong-ke/theo-ngay",
   thong_ke_theo_ngay: (ngay) => `/thong-ke/theo-ngay?ngay=${ngay}`,
-  thong_ke_theo_khoan: (maChiNhanh, tuNgay, denNgay) => `/thong-ke/theo-khoan?maChiNhanh=${maChiNhanh}&tuNgay=${tuNgay}&denNgay=${denNgay}`,
+  thong_ke_theo_khoan: (maChiNhanh, tuNgay, denNgay) => `/thong-ke/khoang?maChiNhanh=${maChiNhanh}&tuNgay=${tuNgay}&denNgay=${denNgay}`,
 
   // báo cáo ADMIN site
   thong_ke_theo_chi_nhanh: "/thong-ke/theo-chi-nhanh",

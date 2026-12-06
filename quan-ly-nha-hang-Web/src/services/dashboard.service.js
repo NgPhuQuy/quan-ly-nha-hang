@@ -3,7 +3,7 @@ import apis, { endpoints } from "./apis";
 export const layDashboardOverview = async (maChiNhanh) => {
   try {
     const params = maChiNhanh ? { maChiNhanh } : {};
-    const res = await apis.get(endpoints.dashboard_overview, { params });
+    const res = await apis.get(endpoints.thong_ke, { params });
     return res.data;
   } catch (error) {
     console.warn("Could not fetch dashboard overview from API:", error);
@@ -14,7 +14,7 @@ export const layDashboardOverview = async (maChiNhanh) => {
 export const layDoanhThuTheoNgay = async (maChiNhanh) => {
   try {
     const params = maChiNhanh ? { maChiNhanh } : {};
-    const res = await apis.get(endpoints.dashboard_revenue_by_day, { params });
+    const res = await apis.get(endpoints.thong_ke, { params });
     return res.data || [];
   } catch (error) {
     console.warn("Could not fetch revenue by day from API:", error);
@@ -24,7 +24,7 @@ export const layDoanhThuTheoNgay = async (maChiNhanh) => {
 
 export const layDoanhThuTheoChiNhanh = async () => {
   try {
-    const res = await apis.get(endpoints.dashboard_revenue_by_branch);
+    const res = await apis.get(endpoints.thong_ke_theo_chi_nhanh);
     return res.data || [];
   } catch (error) {
     console.warn("Could not fetch revenue by branch from API:", error);
@@ -35,7 +35,7 @@ export const layDoanhThuTheoChiNhanh = async () => {
 export const layDoanhThuTheoNguon = async (maChiNhanh) => {
   try {
     const params = maChiNhanh ? { maChiNhanh } : {};
-    const res = await apis.get(endpoints.dashboard_revenue_by_source, {
+    const res = await apis.get(endpoints.thong_ke_theo_nguon, {
       params,
     });
     return res.data || [];

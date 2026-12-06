@@ -34,9 +34,9 @@ function TaoHoaDon({
   const [ban, setBan] = useState([]);
 
   // Form states
-  const [selectedMaChiNhanh, setSelectedMaChiNhanh] = useState(
-    () => selectedBranchId || "",
-  );
+  const [manualMaChiNhanh, setManualMaChiNhanh] = useState("");
+  const selectedMaChiNhanh =
+    selectedBranchId || manualMaChiNhanh || chi_nhanh[0]?.maChiNhanh || "";
   const [selectedMaBan, setSelectedMaBan] = useState("");
   const [maDatLich, setMaDatLich] = useState("");
 
@@ -46,14 +46,6 @@ function TaoHoaDon({
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
-
-  useEffect(() => {
-    if (selectedBranchId) {
-      setSelectedMaChiNhanh(selectedBranchId);
-    } else if (chi_nhanh.length > 0 && !selectedMaChiNhanh) {
-      setSelectedMaChiNhanh(chi_nhanh[0].maChiNhanh);
-    }
-  }, [selectedBranchId, chi_nhanh, selectedMaChiNhanh]);
 
   // Load danh sách mặt hàng theo chi nhánh đang chọn
   useEffect(() => {
@@ -244,7 +236,7 @@ function TaoHoaDon({
               value={selectedMaChiNhanh}
               onChange={(e) => {
                 const val = e.target.value;
-                setSelectedMaChiNhanh(val);
+                setManualMaChiNhanh(val);
                 onSelectBranch?.(val);
               }}
               className="text-xs font-600 border rounded-lg px-2.5 py-1.5 outline-none bg-white focus:ring-2 focus:ring-[var(--primary)]"
