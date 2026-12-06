@@ -19,3 +19,13 @@ export const doiTrangThaiNguoiDung = async (id) => {
   const res = await apis.patch(endpoints.doi_trang_thai_nguoi_dung(id));
   return res.data;
 };
+
+export const doiVaiTroNguoiDung = async (id, vaiTro) => {
+  const res = await apis.patch(endpoints.doi_vai_tro_nguoi_dung(id), { vaiTro });
+  return res.data;
+};
+
+export const layMaTranRbac = async () => {
+  const res = await apis.get(endpoints.rbac_matrix);
+  return res.data;
+};
