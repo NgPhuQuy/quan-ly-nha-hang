@@ -1,16 +1,28 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import {
   layToken,
+  layRefreshToken,
+  lamMoiToken,
   dangXuat as authDangXuat,
+  dangXuatTatCa as authDangXuatTatCa,
 } from "../services/xacThuc.service";
 import { thongTinCuaToi } from "../services/nguoiDung.service";
+import { getUserPermissions, hasPermission as checkPermission } from "../utils/rbac";
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [nguoiDung, setNguoiDung] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const taiThongTinNguoiDung = async () => {
+  const taiThongTinNguoiDung = useCallback(async () => {
+    if (!layToken() && layRefreshToken()) {
+      try {
+        await lamMoiToken();
+      } catch {
+        // Refresh thất bại -> xóa phiên ở interceptor
+      }
+    }
     if (layToken()) {
       try {
         const duLieu = await thongTinCuaToi();
@@ -22,24 +34,66 @@ export function AuthProvider({ children }) {
       setNguoiDung(null);
     }
     setLoading(false);
-  };
-
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      taiThongTinNguoiDung();
-    }, 0);
-
-    return () => clearTimeout(timeoutId);
   }, []);
 
-  const dangXuat = async () => {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!layToken() && layRefreshToken()) {
+        try {
+          await lamMoiToken();
+        } catch {
+          // ignore
+        }
+      }
+      if (cancelled) return;
+      if (layToken()) {
+        try {
+          const duLieu = await thongTinCuaToi();
+          if (!cancelled) setNguoiDung(duLieu);
+        } catch {
+          if (!cancelled) setNguoiDung(null);
+        }
+      } else {
+        setNguoiDung(null);
+      }
+      if (!cancelled) setLoading(false);
+    })();
+
+    const handleSessionExpired = () => {
+      setNguoiDung(null);
+    };
+    window.addEventListener("auth:session-expired", handleSessionExpired);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("auth:session-expired", handleSessionExpired);
+    };
+  }, []);
+
+  const dangXuat = useCallback(async () => {
     try {
       await authDangXuat();
     } catch {
-      // bo qua loi dang xuat tu mang
+      // bỏ qua lỗi mạng khi đăng xuất
     }
     setNguoiDung(null);
-  };
+  }, []);
+
+  const dangXuatTatCa = useCallback(async () => {
+    try {
+      await authDangXuatTatCa();
+    } catch {
+      // ignore
+    }
+    setNguoiDung(null);
+  }, []);
+
+  const permissions = useMemo(() => getUserPermissions(nguoiDung), [nguoiDung]);
+
+  const hasPermission = useCallback(
+    (permission) => checkPermission(nguoiDung, permission),
+    [nguoiDung],
+  );
 
   return (
     <AuthContext.Provider
@@ -48,7 +102,10 @@ export function AuthProvider({ children }) {
         setNguoiDung,
         loading,
         isAuth: !!nguoiDung,
+        permissions,
+        hasPermission,
         dangXuat,
+        dangXuatTatCa,
         taiThongTinNguoiDung,
       }}
     >

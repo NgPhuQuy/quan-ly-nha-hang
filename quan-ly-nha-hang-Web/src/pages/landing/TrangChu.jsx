@@ -16,6 +16,7 @@ function TrangChu({
   onDangNhap,
   onBookTable,
   onLichDatCuaToi,
+  onVaoQuanTri,
 }) {
   const [chiNhanhs, setChiNhanhs] = useState([]);
 
@@ -40,6 +41,7 @@ function TrangChu({
         onDatBan={handleDatBan}
         onDangNhap={onDangNhap}
         onLichDatCuaToi={onLichDatCuaToi}
+        onVaoQuanTri={onVaoQuanTri}
       />
       <PhanDauTrang onDatBan={handleDatBan} branches={chiNhanhs} />
 
