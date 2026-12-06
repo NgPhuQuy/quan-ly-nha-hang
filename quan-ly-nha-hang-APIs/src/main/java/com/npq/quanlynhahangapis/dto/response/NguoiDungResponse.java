@@ -5,6 +5,7 @@ import com.npq.quanlynhahangapis.entity.enums.VaiTro;
 import lombok.Builder;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -18,6 +19,7 @@ public record NguoiDungResponse(
         VaiTro vaiTro,
         LocalDateTime ngayTao,
         LocalDateTime ngayCapNhat,
-        boolean trangThai
+        boolean trangThai,
+        List<String> permissions
 ) {
 }

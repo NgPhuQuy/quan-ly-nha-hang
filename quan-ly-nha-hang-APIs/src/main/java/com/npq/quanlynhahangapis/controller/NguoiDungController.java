@@ -1,7 +1,9 @@
 package com.npq.quanlynhahangapis.controller;
 
 import com.npq.quanlynhahangapis.dto.request.DangNhapRequest;
+import com.npq.quanlynhahangapis.dto.request.DoiVaiTroRequest;
 import com.npq.quanlynhahangapis.dto.request.NguoiDungRequest;
+import com.npq.quanlynhahangapis.dto.request.RefreshTokenRequest;
 import com.npq.quanlynhahangapis.dto.response.NguoiDungResponse;
 import com.npq.quanlynhahangapis.service.NguoiDungService;
 import jakarta.validation.Valid;
@@ -18,7 +20,6 @@ import java.util.Map;
 
 @RequiredArgsConstructor
 @RestController
-
 public class NguoiDungController {
 
     private final NguoiDungService nguoiDungService;
@@ -33,15 +34,32 @@ public class NguoiDungController {
         return ResponseEntity.ok(nguoiDungService.dangNhap(dto));
     }
 
+    @PostMapping("/auth/refresh")
+    public ResponseEntity<?> lamMoiToken(@RequestBody @Valid RefreshTokenRequest dto) {
+        return ResponseEntity.ok(nguoiDungService.lamMoiToken(dto.refreshToken()));
+    }
+
     @GetMapping("/auth/me")
     public ResponseEntity<?> layThongTinMe(@AuthenticationPrincipal Integer maNguoiDung) {
         return ResponseEntity.ok(nguoiDungService.chiTietNguoiDung(maNguoiDung));
     }
 
     @PostMapping("/auth/logout")
-    public ResponseEntity<?> dangXuat() {
+    public ResponseEntity<?> dangXuat(
+            @RequestBody(required = false) Map<String, String> body,
+            @AuthenticationPrincipal Integer maNguoiDung
+    ) {
+        String refreshToken = body != null ? body.get("refreshToken") : null;
+        nguoiDungService.dangXuat(refreshToken, maNguoiDung);
         SecurityContextHolder.clearContext();
         return ResponseEntity.ok(Map.of("message", "Đăng xuất thành công!"));
+    }
+
+    @PostMapping("/auth/logout-all")
+    public ResponseEntity<?> dangXuatTatCa(@AuthenticationPrincipal Integer maNguoiDung) {
+        nguoiDungService.dangXuatTatCa(maNguoiDung);
+        SecurityContextHolder.clearContext();
+        return ResponseEntity.ok(Map.of("message", "Đã thu hồi tất cả phiên đăng nhập!"));
     }
 
     @GetMapping("/users")
@@ -51,20 +69,33 @@ public class NguoiDungController {
     }
 
     @GetMapping("/users/{maNguoiDung}")
+    @PreAuthorize("hasRole('ADMIN') or #maNguoiDung == authentication.principal")
     public ResponseEntity<?> chiTietNguoiDung(@PathVariable Integer maNguoiDung) {
         return ResponseEntity.ok(nguoiDungService.chiTietNguoiDung(maNguoiDung));
     }
 
     @PatchMapping("/users/{maNguoiDung}/trang-thai")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> doiTrangThaiNguoiDung(@PathVariable Integer maNguoiDung) {
-        return ResponseEntity.ok(nguoiDungService.doiTrangThaiNguoiDung(maNguoiDung));
+    public ResponseEntity<?> doiTrangThaiNguoiDung(
+            @PathVariable Integer maNguoiDung,
+            @AuthenticationPrincipal Integer currentAdminId
+    ) {
+        return ResponseEntity.ok(nguoiDungService.doiTrangThaiNguoiDung(maNguoiDung, currentAdminId));
+    }
+
+    @PatchMapping("/users/{maNguoiDung}/vai-tro")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> doiVaiTroNguoiDung(
+            @PathVariable Integer maNguoiDung,
+            @RequestBody @Valid DoiVaiTroRequest dto,
+            @AuthenticationPrincipal Integer currentAdminId
+    ) {
+        return ResponseEntity.ok(nguoiDungService.doiVaiTroNguoiDung(maNguoiDung, dto.vaiTro(), currentAdminId));
     }
 
     @PostMapping("/users/quan-ly")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> taoQuanLy(@RequestBody NguoiDungRequest quanly) {
+    public ResponseEntity<?> taoQuanLy(@RequestBody @Valid NguoiDungRequest quanly) {
         return ResponseEntity.status(HttpStatus.CREATED).body(nguoiDungService.taoQuanLy(quanly));
     }
-
 }
