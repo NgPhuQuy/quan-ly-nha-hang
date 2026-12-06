@@ -1,0 +1,24 @@
+# Tự động chuẩn hóa line ending: LF cho Linux/Docker/CI/source, CRLF cho script Windows
+* text=auto eol=lf
+
+# File chạy trên Windows
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# File shell / Docker / CI bắt buộc LF
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+Dockerfile text eol=lf
+mvnw text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.jar binary
+*.zip binary

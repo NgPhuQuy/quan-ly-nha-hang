@@ -131,6 +131,7 @@ function Router() {
       onDangNhap={() => dieuHuong("login")}
       onDangKy={() => dieuHuong("register")}
       onLichDatCuaToi={() => dieuHuong("my-bookings")}
+      onVaoQuanTri={(target = "admin") => dieuHuong(target)}
     />
   ) : (
     <div className="min-h-screen flex items-center justify-center bg-[#0c0905] text-amber-100 px-4">

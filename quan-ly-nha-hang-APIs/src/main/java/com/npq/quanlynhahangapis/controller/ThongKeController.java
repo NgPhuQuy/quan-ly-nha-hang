@@ -18,6 +18,15 @@ import java.time.LocalDate;
 public class ThongKeController {
     private final ThongKeService thongKeService;
 
+    @GetMapping("/dashboard")
+    public ResponseEntity<?> layDashboardTongHop(
+            @RequestParam(required = false) Integer maChiNhanh,
+            @RequestParam(required = false) LocalDate tuNgay,
+            @RequestParam(required = false) LocalDate denNgay
+    ) {
+        return ResponseEntity.ok(thongKeService.layDashboardTongHop(maChiNhanh, tuNgay, denNgay));
+    }
+
     @GetMapping("/theo-ngay")
     public ResponseEntity<?> layTongQuan(@RequestParam Integer maChiNhanh,
                                          @RequestParam(required = false) LocalDate ngay) {
@@ -31,5 +40,20 @@ public class ThongKeController {
         return ResponseEntity.ok(thongKeService.layDoanhThuTheoNgay(maChiNhanh, tuNgay, denNgay));
     }
 
-}
+    @GetMapping("/theo-chi-nhanh")
+    public ResponseEntity<?> layDoanhThuTheoChiNhanh(
+            @RequestParam(required = false) LocalDate tuNgay,
+            @RequestParam(required = false) LocalDate denNgay
+    ) {
+        return ResponseEntity.ok(thongKeService.layDoanhThuTheoChiNhanh(tuNgay, denNgay));
+    }
 
+    @GetMapping("/theo-nguon")
+    public ResponseEntity<?> layDoanhThuTheoNguon(
+            @RequestParam(required = false) Integer maChiNhanh,
+            @RequestParam(required = false) LocalDate tuNgay,
+            @RequestParam(required = false) LocalDate denNgay
+    ) {
+        return ResponseEntity.ok(thongKeService.layDoanhThuTheoNguon(maChiNhanh, tuNgay, denNgay));
+    }
+}

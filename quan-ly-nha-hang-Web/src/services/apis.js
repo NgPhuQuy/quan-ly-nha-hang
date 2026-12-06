@@ -7,9 +7,53 @@ const apis = axios.create({
   baseURL: BASE_URL,
 });
 
+let refreshPromise = null;
+
+export const layToken = () => cookies.load("token");
+export const layRefreshToken = () => cookies.load("refreshToken");
+
+export const luuTokens = (accessToken, refreshToken) => {
+  if (accessToken) {
+    cookies.save("token", accessToken, { path: "/", sameSite: "lax" });
+  }
+  if (refreshToken) {
+    cookies.save("refreshToken", refreshToken, { path: "/", sameSite: "lax" });
+  }
+};
+
+export const xoaTokens = () => {
+  cookies.remove("token", { path: "/" });
+  cookies.remove("refreshToken", { path: "/" });
+};
+
+export const thucHienLamMoiToken = async () => {
+  const refreshToken = layRefreshToken();
+  if (!refreshToken) {
+    throw new Error("Không có refresh token");
+  }
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post(`${BASE_URL}/auth/refresh`, { refreshToken })
+      .then((res) => {
+        const data = res.data || {};
+        const newAccess = data.accessToken || data.token;
+        const newRefresh = data.refreshToken;
+        if (!newAccess) {
+          throw new Error("Không nhận được access token mới");
+        }
+        luuTokens(newAccess, newRefresh);
+        return data;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
+
 apis.interceptors.request.use(
   (config) => {
-    const token = cookies.load("token");
+    const token = layToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -20,10 +64,45 @@ apis.interceptors.request.use(
 
 apis.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      cookies.remove("token", { path: "/" });
+  async (error) => {
+    const originalRequest = error.config;
+    const status = error.response?.status;
+    const requestUrl = originalRequest?.url || "";
+
+    const isAuthPublicCall =
+      requestUrl.includes("/auth/login") ||
+      requestUrl.includes("/auth/refresh") ||
+      requestUrl.includes("/auth/logout");
+
+    if (
+      status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !isAuthPublicCall &&
+      layRefreshToken()
+    ) {
+      originalRequest._retry = true;
+      try {
+        const refreshed = await thucHienLamMoiToken();
+        const newAccess = refreshed.accessToken || refreshed.token;
+        originalRequest.headers.Authorization = `Bearer ${newAccess}`;
+        return apis(originalRequest);
+      } catch (refreshError) {
+        xoaTokens();
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("auth:session-expired"));
+        }
+        return Promise.reject(refreshError);
+      }
     }
+
+    if (status === 401 && !isAuthPublicCall) {
+      xoaTokens();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("auth:session-expired"));
+      }
+    }
+
     return Promise.reject(error);
   },
 );
@@ -32,12 +111,17 @@ export const authApis = () => apis;
 
 export const endpoints = {
   dang_nhap: "/auth/login",
+  lam_moi_token: "/auth/refresh",
   dang_xuat: "/auth/logout",
+  dang_xuat_tat_ca: "/auth/logout-all",
   thong_tin_cua_toi: "/auth/me",
   dang_ky: "/users",
   users: "/users",
+  tao_quan_ly: "/users/quan-ly",
   chi_tiet_nguoi_dung: (maNguoiDung) => `/users/${maNguoiDung}`,
   doi_trang_thai_nguoi_dung: (maNguoiDung) => `/users/${maNguoiDung}/trang-thai`,
+  doi_vai_tro_nguoi_dung: (maNguoiDung) => `/users/${maNguoiDung}/vai-tro`,
+  rbac_matrix: "/rbac/matrix",
 
   chi_nhanh: "/chi-nhanh",
   chi_nhanh_public: "/chi-nhanh/public",
@@ -78,15 +162,14 @@ export const endpoints = {
   huy_hoa_don: (maHoaDon) => `/hoa-don/${maHoaDon}/huy`,
   xoa_hoa_don: (maHoaDon) => `/hoa-don/${maHoaDon}`,
 
-  // báo cáo POS
+  // Báo cáo & Dashboard
+  thong_ke_dashboard: "/thong-ke/dashboard",
   thong_ke: "/thong-ke/theo-ngay",
   thong_ke_theo_ngay: (ngay) => `/thong-ke/theo-ngay?ngay=${ngay}`,
-  thong_ke_theo_khoan: (maChiNhanh, tuNgay, denNgay) => `/thong-ke/khoang?maChiNhanh=${maChiNhanh}&tuNgay=${tuNgay}&denNgay=${denNgay}`,
-
-  // báo cáo ADMIN site
+  thong_ke_theo_khoan: (maChiNhanh, tuNgay, denNgay) =>
+    `/thong-ke/khoang?maChiNhanh=${maChiNhanh}&tuNgay=${tuNgay}&denNgay=${denNgay}`,
   thong_ke_theo_chi_nhanh: "/thong-ke/theo-chi-nhanh",
   thong_ke_theo_nguon: "/thong-ke/theo-nguon",
-
 };
 
 export default apis;

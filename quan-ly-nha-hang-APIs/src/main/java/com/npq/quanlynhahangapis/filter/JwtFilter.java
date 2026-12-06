@@ -1,5 +1,8 @@
 package com.npq.quanlynhahangapis.filter;
 
+import com.npq.quanlynhahangapis.entity.NguoiDung;
+import com.npq.quanlynhahangapis.repository.NguoiDungRepository;
+import com.npq.quanlynhahangapis.service.RbacService;
 import com.npq.quanlynhahangapis.utils.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -14,6 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -21,6 +25,8 @@ import java.util.List;
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final NguoiDungRepository nguoiDungRepository;
+    private final RbacService rbacService;
 
     @Override
     protected void doFilterInternal(
@@ -36,16 +42,21 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
 
-        if (jwtUtil.tokenHopLe(token)) {
+        if (jwtUtil.accessTokenHopLe(token)) {
             Integer maNguoiDung = jwtUtil.layMaNDTuToken(token);
-            String vaiTro = jwtUtil.layVaiTroTuToken(token);
+            if (maNguoiDung != null) {
+                NguoiDung user = nguoiDungRepository.findById(maNguoiDung).orElse(null);
+                if (user != null && Boolean.TRUE.equals(user.getTrangThai())) {
+                    List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+                    authorities.add(new SimpleGrantedAuthority("ROLE_" + user.getVaiTro().name()));
+                    rbacService.layDanhSachQuyen(user.getVaiTro())
+                            .forEach(perm -> authorities.add(new SimpleGrantedAuthority(perm)));
 
-            var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + vaiTro));
-
-            UsernamePasswordAuthenticationToken authToken =
-                    new UsernamePasswordAuthenticationToken(maNguoiDung, null, authorities);
-
-            SecurityContextHolder.getContext().setAuthentication(authToken);
+                    UsernamePasswordAuthenticationToken authToken =
+                            new UsernamePasswordAuthenticationToken(user.getMaNguoiDung(), null, authorities);
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                }
+            }
         }
 
         filterChain.doFilter(request, response);

@@ -2,9 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: 
+    - main
+    - dev
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -117,3 +119,25 @@ jobs:
           push: false
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
+
+  ci-pass:
+    name: CI-Pass
+    needs: [backend-ci, frontend-ci, docker-build-check]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check all CI jobs passed
+        env:
+          BACKEND_RESULT: ${{ needs.backend-ci.result }}
+          FRONTEND_RESULT: ${{ needs.frontend-ci.result }}
+          DOCKER_RESULT: ${{ needs.docker-build-check.result }}
+        run: |
+          echo "backend-ci: $BACKEND_RESULT"
+          echo "frontend-ci: $FRONTEND_RESULT"
+          echo "docker-build-check: $DOCKER_RESULT"
+          if [ "$BACKEND_RESULT" != "success" ] || [ "$FRONTEND_RESULT" != "success" ] || [ "$DOCKER_RESULT" != "success" ]; then
+            echo "CI failed: one or more upstream jobs did not succeed."
+            exit 1
+          fi
+          echo "All CI checks passed!"

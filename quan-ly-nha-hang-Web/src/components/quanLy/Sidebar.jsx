@@ -2,7 +2,7 @@ import {
   LayoutDashboard,
   FileText,
   Utensils,
-  BarChart3,
+  ShieldCheck,
   Settings,
   LogOut,
   ChefHat,
@@ -12,10 +12,13 @@ import {
   CalendarDays,
   TableProperties,
 } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
+import { canAccessPage } from "../../utils/rbac";
+
 const adminNav = [
   {
     id: "tong_quan",
-    label: "Tổng quan",
+    label: "Tổng quan & Báo cáo",
     icon: LayoutDashboard,
   },
   {
@@ -54,26 +57,33 @@ const adminNav = [
     icon: CalendarDays,
   },
   {
-    id: "bao_cao",
-    label: "Báo cáo",
-    icon: BarChart3,
+    id: "phan_quyen",
+    label: "Phân quyền RBAC",
+    icon: ShieldCheck,
   },
 ];
+
 function Sidebar({ activePage, isPos, khuVuc, onNavigate, onDangXuat }) {
+  const { nguoiDung } = useAuth();
   const checkIsPos =
     isPos ??
     (khuVuc === "pos" ||
       (typeof window !== "undefined" &&
         window.location.pathname.startsWith("/pos")));
 
-  const posHiddenIds = ["chi_nhanh", "tai_khoan", "khach_hang"];
+  const posHiddenIds = ["chi_nhanh", "tai_khoan", "khach_hang", "phan_quyen"];
   const navItems = adminNav.filter(
-    (item) => !checkIsPos || !posHiddenIds.includes(item.id),
+    (item) =>
+      (!checkIsPos || !posHiddenIds.includes(item.id)) &&
+      canAccessPage(nguoiDung, item.id),
   );
 
   const activeNav = ["tao_hoa_don", "chi_tiet_hoa_don"].includes(activePage)
     ? "hoa_don"
-    : activePage;
+    : activePage === "bao_cao"
+      ? "tong_quan"
+      : activePage;
+
   return (
     <aside
       className="w-60 shrink-0 flex flex-col bg-white border-r h-full"
@@ -87,7 +97,7 @@ function Sidebar({ activePage, isPos, khuVuc, onNavigate, onDangXuat }) {
           borderColor: "var(--border)",
         }}
       >
-        <div className="flex items-center gap-2.5 mb-3">
+        <div className="flex items-center gap-2.5 mb-1">
           <div
             className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
             style={{
@@ -103,7 +113,7 @@ function Sidebar({ activePage, isPos, khuVuc, onNavigate, onDangXuat }) {
                 color: "var(--foreground)",
               }}
             >
-              Nhà Hàng Vị Việt
+              L'DÉLICE
             </div>
             <div
               className="text-xs truncate"
@@ -111,7 +121,7 @@ function Sidebar({ activePage, isPos, khuVuc, onNavigate, onDangXuat }) {
                 color: "var(--muted-foreground)",
               }}
             >
-              {checkIsPos ? "Hệ thống POS bán hàng" : "Hệ thống quản lý"}
+              {checkIsPos ? "Hệ thống POS bán hàng" : "Hệ thống quản trị"}
             </div>
           </div>
         </div>
@@ -124,7 +134,7 @@ function Sidebar({ activePage, isPos, khuVuc, onNavigate, onDangXuat }) {
               key={id}
               type="button"
               onClick={() => onNavigate(id)}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-500 transition-colors text-left"
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-500 transition-colors text-left cursor-pointer"
               style={{
                 background: isActive ? "var(--primary-light)" : "transparent",
                 color: isActive ? "var(--primary)" : "var(--foreground)",
@@ -152,7 +162,7 @@ function Sidebar({ activePage, isPos, khuVuc, onNavigate, onDangXuat }) {
         <button
           type="button"
           onClick={() => onNavigate("cai_dat")}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-500 transition-colors text-left"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-500 transition-colors text-left cursor-pointer"
           style={{
             background:
               activeNav === "cai_dat" ? "var(--primary-light)" : "transparent",
@@ -174,7 +184,7 @@ function Sidebar({ activePage, isPos, khuVuc, onNavigate, onDangXuat }) {
         <button
           type="button"
           onClick={onDangXuat}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-500 transition-colors text-left"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-500 transition-colors text-left cursor-pointer"
           style={{
             color: "var(--danger)",
           }}
@@ -192,4 +202,5 @@ function Sidebar({ activePage, isPos, khuVuc, onNavigate, onDangXuat }) {
     </aside>
   );
 }
+
 export { Sidebar as default };

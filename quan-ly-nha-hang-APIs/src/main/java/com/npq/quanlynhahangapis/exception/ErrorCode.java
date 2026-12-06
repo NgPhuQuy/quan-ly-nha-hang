@@ -16,7 +16,11 @@ public enum ErrorCode {
     UNAUTHORIZED(401, "Bạn chưa đăng nhập, vui lòng đăng nhập để sử dụng các tính năng!"),
     TOKEN_EXPIRATION(401, "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại!"),
     INVALID_TOKEN(401, "Token không hợp lệ!"),
+    REFRESH_TOKEN_INVALID(401, "Refresh token không hợp lệ, đã hết hạn hoặc đã bị thu hồi!"),
     FORBIDDEN(403, "Bạn không có quyền thực hiện thao tác này!"),
+    ACCOUNT_LOCKED(403, "Tài khoản của bạn đã bị khóa! Vui lòng liên hệ quản trị viên."),
+    CANNOT_MODIFY_SELF(400, "Không thể tự thay đổi vai trò hoặc khóa chính tài khoản của bạn!"),
+    LAST_ADMIN_REQUIRED(400, "Hệ thống phải giữ lại ít nhất một tài khoản ADMIN đang hoạt động!"),
     INTERNAL_SERVER_ERROR(500, "Đã xảy ra lỗi hệ thống, vui lòng thử lại sau!"),
 
     BRANCH_NOT_FOUND(404, "Không tìm thấy chi nhánh"),
