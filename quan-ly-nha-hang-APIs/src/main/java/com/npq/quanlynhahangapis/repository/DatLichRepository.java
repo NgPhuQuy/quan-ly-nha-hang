@@ -4,8 +4,10 @@ import com.npq.quanlynhahangapis.dto.response.KhungGioResponse;
 import com.npq.quanlynhahangapis.entity.ChiNhanh;
 import com.npq.quanlynhahangapis.entity.DatLich;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -36,4 +38,14 @@ public interface DatLichRepository extends JpaRepository<DatLich, Integer> {
     Long countDatLichTheoNgayGio(@Param("chiNhanh") ChiNhanh chiNhanh,
                                  @Param("ngay") LocalDate ngay,
                                  @Param("gio") LocalTime gio);
+
+    @Transactional
+    @Modifying
+    @Query("""
+            UPDATE DatLich d
+            SET d.trangThai = 'VANG_MAT'
+            WHERE d.trangThai = 'DA_XAC_NHAN'
+            AND (d.ngay < :today OR (d.ngay = :today AND d.gio < :now))
+            """)
+    int danhDauLichQuaHan(@Param("today") LocalDate today, @Param("now") LocalTime now);
 }

@@ -10,6 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Table(name = "dat_lich", indexes = {
+        @Index(name = "idx_dat_lich_trang_thai_ngay_gio", columnList = "trang_thai, ngay, gio"),
+        @Index(name = "idx_dat_lich_ngay_trang_thai", columnList = "ngay, trang_thai")
+})
 @Builder
 @Getter
 @Setter
@@ -20,11 +24,11 @@ public class DatLich {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer maDatLich;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_khach_hang", nullable = false)
     private NguoiDung nguoiDung;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_chi_nhanh", nullable = false)
     private ChiNhanh chiNhanh;
     private Integer soKhach;

@@ -17,7 +17,7 @@ public class Ban {
     @Builder.Default
     private Boolean trangThai = true;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_chi_nhanh", nullable = false)
     private ChiNhanh chiNhanh;
 }
