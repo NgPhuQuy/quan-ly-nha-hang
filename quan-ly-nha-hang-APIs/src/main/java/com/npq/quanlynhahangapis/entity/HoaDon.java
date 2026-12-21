@@ -5,6 +5,7 @@ import com.npq.quanlynhahangapis.entity.enums.TrangThaiHoaDon;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.springframework.context.annotation.EnableMBeanExport;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -12,6 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Table(name = "hoa_don", indexes = {
+        @Index(name = "idx_hoa_don_ngay_lap_trang_thai", columnList = "ngay_lap_hoa_don, trang_thai")
+})
 @Builder
 @Getter
 @Setter
@@ -22,18 +26,18 @@ public class HoaDon {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer maHoaDon;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_nhan_vien")
     private NguoiDung nguoiLapHoaDon;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_khach_hang")
     private NguoiDung khachHang;
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
     private Nguon nguon = Nguon.VANG_LAI;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ma_ban")
     private Ban ban;
 
@@ -48,7 +52,7 @@ public class HoaDon {
     @CreationTimestamp
     private LocalDateTime ngayLapHoaDon;
 
-    @OneToMany(mappedBy = "hoaDon", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "hoaDon", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
     private List<ChiTietHoaDon> listChiTietHoaDon = new ArrayList<>();
 }

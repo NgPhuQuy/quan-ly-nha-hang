@@ -26,6 +26,6 @@ public class MatHang {
     @Enumerated(EnumType.STRING)
     private LoaiMatHang loaiMatHang;
 
-    @OneToMany(mappedBy = "matHang")
+    @OneToMany(mappedBy = "matHang", fetch = FetchType.LAZY)
     private List<TrangThaiMatHangChiNhanh> listTrangThai;
 }

@@ -29,6 +29,6 @@ public class ChiNhanh {
     private String diaChi;
     private String anhChiNhanh;
 
-    @OneToMany(mappedBy = "chiNhanh")
+    @OneToMany(mappedBy = "chiNhanh", fetch = FetchType.LAZY)
     private List<Ban> listBan;
 }

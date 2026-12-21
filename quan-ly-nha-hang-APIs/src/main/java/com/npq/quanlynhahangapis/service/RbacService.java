@@ -14,8 +14,6 @@ import java.util.*;
 @RequiredArgsConstructor
 public class RbacService {
 
-    private final NguoiDungRepository nguoiDungRepository;
-
     private static final Map<VaiTro, List<RbacPermission>> ROLE_PERMISSIONS = Map.of(
             VaiTro.ADMIN, List.of(RbacPermission.values()),
             VaiTro.QUAN_LY, List.of(
@@ -41,6 +39,7 @@ public class RbacService {
                     RbacPermission.BOOKING_CREATE
             )
     );
+    private final NguoiDungRepository nguoiDungRepository;
 
     public List<String> layDanhSachQuyen(VaiTro vaiTro) {
         if (vaiTro == null) return List.of();

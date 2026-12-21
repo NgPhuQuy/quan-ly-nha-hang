@@ -6,7 +6,6 @@ import com.npq.quanlynhahangapis.dto.request.TrangThaiDatLichRequest;
 import com.npq.quanlynhahangapis.dto.response.DatLichResponse;
 import com.npq.quanlynhahangapis.dto.response.DatMonResponse;
 import com.npq.quanlynhahangapis.dto.response.KhungGioResponse;
-import com.npq.quanlynhahangapis.entity.Ban;
 import com.npq.quanlynhahangapis.entity.ChiNhanh;
 import com.npq.quanlynhahangapis.entity.DatLich;
 import com.npq.quanlynhahangapis.entity.DatMon;
@@ -164,20 +163,6 @@ public class DatLichService {
                 .build();
     }
 
-    private boolean checkQuaGio(DatLich datLich) {
-        LocalDateTime thoiGianDat = LocalDateTime.of(
-                datLich.getNgay(),
-                datLich.getGio()
-        );
-        return !LocalDateTime.now().isBefore(thoiGianDat.plusHours(1));
-    }
-
-    public List<DatLich> danhSachDatLichQuaGio() {
-        return datLichRepository.findAll().stream()
-                .filter(d -> d.getTrangThai() == TrangThaiDatLich.CHO_XAC_NHAN || d.getTrangThai() == TrangThaiDatLich.DA_XAC_NHAN)
-                .filter(this::checkQuaGio)
-                .toList();
-    }
 
     public DatLichResponse huyDatLich(Integer maNguoiDung, Integer maDatLich) {
         DatLich datLich = layDatLichTheoId(maDatLich);
